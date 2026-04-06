@@ -34,7 +34,9 @@ function Register() {
       alert("Registration Successful ✅");
       navigate("/login");
     } catch (error) {
-      alert("Registration Failed ❌");
+      const serverMessage = error?.response?.data?.message || error.message || "Registration Failed ❌";
+      console.error('Registration error:', error);
+      alert(serverMessage);
     }
   };
 

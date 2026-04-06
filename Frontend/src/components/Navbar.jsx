@@ -1,8 +1,23 @@
 import { AppBar, Toolbar, Typography, Button, Box } from "@mui/material";
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Navbar() {
+  const navigate = useNavigate();
+  const [isAuthed, setIsAuthed] = useState(false);
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    setIsAuthed(!!token);
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    setIsAuthed(false);
+    navigate("/login");
+  };
   return (
     <AppBar
       position="sticky"
@@ -43,18 +58,31 @@ function Navbar() {
             Dashboard
           </Button>
 
-          <Button component={Link} to="/login" color="primary">
-            Login
-          </Button>
+          {isAuthed ? (
+            <>
+              <Button component={Link} to="/profile" color="primary">
+                Profile
+              </Button>
+              <Button onClick={handleLogout} color="primary">
+                Logout
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button component={Link} to="/login" color="primary">
+                Login
+              </Button>
 
-          <Button
-            component={Link}
-            to="/register"
-            variant="contained"
-            color="secondary"
-          >
-            Register
-          </Button>
+              <Button
+                component={Link}
+                to="/register"
+                variant="contained"
+                color="secondary"
+              >
+                Register
+              </Button>
+            </>
+          )}
         </Box>
       </Toolbar>
     </AppBar>

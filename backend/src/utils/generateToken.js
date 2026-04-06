@@ -1,8 +1,9 @@
 import jwt from 'jsonwebtoken';
 
-const generateToken = (user) => {
+// Accept a user id and return a signed JWT
+const generateToken = (id) => {
     return jwt.sign({ id }, process.env.JWT_SECRET, {
-        expiresIn: '7d'
+        expiresIn: '7d',
     });
 };
 

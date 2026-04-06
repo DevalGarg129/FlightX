@@ -4,6 +4,7 @@ import cors from "cors";
 import authRoutes from "./routes/authRoutes.js";
 import flightRoutes from "./routes/flightRoutes.js";
 import bookingRoutes from "./routes/bookingRoutes.js";
+import mapsRoutes from "./routes/mapsRoutes.js";
 
 import { notFound, errorHandler } from "./middlewares/errorMiddleware.js";
 const app = express();
@@ -22,6 +23,7 @@ app.use(
 app.use("/api/auth", authRoutes);
 app.use("/api/flights", flightRoutes);
 app.use("/api/bookings", bookingRoutes);
+app.use('/api/maps', mapsRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

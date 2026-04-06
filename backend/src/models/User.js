@@ -23,6 +23,14 @@ const userSchema = new mongoose.Schema({
             enum: ["user", "admin"],
             default: "user"
         },
+        savedRoutes: [
+            {
+                origin: { type: String, required: true },
+                destination: { type: String, required: true },
+                name: { type: String },
+                createdAt: { type: Date, default: Date.now }
+            }
+        ],
     },
     { timestamps: true}
 );
