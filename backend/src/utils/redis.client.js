@@ -1,7 +1,7 @@
 import { createClient } from "redis";
 
 const client = createClient({
-    url: "redis://redis:6379"
+    url: process.env.REDIS_URL || "redis://red-d7icc8l8nd3s73dlanmg:6379"
 });
 
 client.on("error", (err) => {
