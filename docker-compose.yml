@@ -1,0 +1,22 @@
+services:
+  backend:
+    build: ./backend
+    container_name: flightx-backend
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./backend/.env
+    restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: flightx-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+  redis:
+    image: redis
+    ports:
+      - "6379:6379"

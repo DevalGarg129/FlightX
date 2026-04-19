@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import axiosInstance from "../api/axiosInstance";
 import {
   Box,
@@ -15,22 +15,31 @@ import {
 } from "@mui/material";
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useNavigate } from "react-router-dom";
-import { useLoadScript, GoogleMap, DirectionsRenderer } from '@react-google-maps/api';
+import { MapContainer, TileLayer, Marker, Polyline, Popup, useMap } from 'react-leaflet';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
+
+// Fix leaflet's default icon paths when bundlers change location
+import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
+import markerIcon from 'leaflet/dist/images/marker-icon.png';
+import markerShadow from 'leaflet/dist/images/marker-shadow.png';
+
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: markerIcon2x,
+  iconUrl: markerIcon,
+  shadowUrl: markerShadow,
+});
 
 function Profile() {
   const [user, setUser] = useState(null);
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [routeName, setRouteName] = useState("");
-  const [embedUrl, setEmbedUrl] = useState("");
-  const [directionsResult, setDirectionsResult] = useState(null);
+  const [routeGeo, setRouteGeo] = useState(null); // geojson coordinates for polyline
   const [steps, setSteps] = useState([]);
   const [savedRoutes, setSavedRoutes] = useState([]);
-
-  const { isLoaded } = useLoadScript({
-    googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY,
-    libraries: ['places'],
-  });
+  const mapRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -64,39 +73,50 @@ function Profile() {
       return;
     }
 
-    // Use client-side DirectionsService via google maps API
-    if (!isLoaded) {
-      alert('Maps script not loaded');
-      return;
-    }
-
+    // Use Nominatim for geocoding (text -> lat/lon) and OSRM for routing
     try {
-      const service = new window.google.maps.DirectionsService();
-      service.route(
-        {
-          origin,
-          destination,
-          travelMode: window.google.maps.TravelMode.DRIVING,
-        },
-        (result, status) => {
-          if (status === 'OK' && result) {
-            setDirectionsResult(result);
-            const newSteps = result.routes[0].legs[0].steps.map((s, idx) => ({
-              id: idx,
-              instruction: s.instructions,
-              distance: s.distance.text,
-              duration: s.duration.text,
-            }));
-            setSteps(newSteps);
-          } else {
-            console.error('Directions request failed:', status);
-            alert('Could not get directions: ' + status);
-          }
+      const geocode = async (q) => {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}`;
+        const r = await fetch(url, { headers: { 'User-Agent': 'FlightX/1.0 (youremail@example.com)' } });
+        const data = await r.json();
+        if (!data || data.length === 0) return null;
+        return { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+      };
+
+      const o = await geocode(origin);
+      const d = await geocode(destination);
+      if (!o || !d) {
+        alert('Could not geocode origin or destination');
+        return;
+      }
+
+      // OSRM route
+      const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${o.lon},${o.lat};${d.lon},${d.lat}?overview=full&geometries=geojson&steps=true`;
+      const rr = await fetch(osrmUrl);
+      const routeData = await rr.json();
+      if (!routeData || routeData.code !== 'Ok') {
+        console.error('OSRM error', routeData);
+        alert('Could not fetch route from routing server');
+        return;
+      }
+
+      const leg = routeData.routes[0].legs[0];
+      const coords = routeData.routes[0].geometry.coordinates.map(([lon, lat]) => [lat, lon]);
+      setRouteGeo({ coords, bounds: [[o.lat, o.lon], [d.lat, d.lon]] });
+
+      const newSteps = leg.steps.map((s, idx) => ({ id: idx, instruction: s.maneuver.instruction || s.name || '', distance: `${s.distance.toFixed(0)} m`, duration: `${Math.round(s.duration)} s` }));
+      setSteps(newSteps);
+
+      // center map
+      if (mapRef.current) {
+        const map = mapRef.current;
+        if (coords.length) {
+          map.fitBounds(coords);
         }
-      );
+      }
     } catch (error) {
       console.error("Fetch route error:", error);
-      alert(error?.response?.data?.message || "Could not fetch route");
+      alert(error?.message || "Could not fetch route");
     }
   };
 
@@ -183,13 +203,20 @@ function Profile() {
 
           <Box sx={{ display: 'flex', gap: 3 }}>
             <Box sx={{ flex: 1 }}>
-              {isLoaded ? (
-                <GoogleMap mapContainerStyle={{ width: '100%', height: '480px' }} center={{ lat: 20, lng: 0 }} zoom={2}>
-                  {directionsResult && <DirectionsRenderer directions={directionsResult} />}
-                </GoogleMap>
-              ) : (
-                <Box>Loading map...</Box>
-              )}
+              <MapContainer whenCreated={(map) => (mapRef.current = map)} style={{ width: '100%', height: '480px' }} center={[20, 0]} zoom={2}>
+                <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' />
+                {routeGeo && (
+                  <>
+                    <Polyline positions={routeGeo.coords} color="#1976d2" />
+                    <Marker position={routeGeo.coords[0]}>
+                      <Popup>Origin</Popup>
+                    </Marker>
+                    <Marker position={routeGeo.coords[routeGeo.coords.length - 1]}>
+                      <Popup>Destination</Popup>
+                    </Marker>
+                  </>
+                )}
+              </MapContainer>
             </Box>
 
             <Box sx={{ width: 360 }}>

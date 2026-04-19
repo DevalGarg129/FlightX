@@ -41,7 +41,6 @@ function SearchBar({ onSearch }) {
         variant="contained"
         color="secondary"
         size="large"
-        startIcon={<SearchIcon />}
         onClick={handleSearch}
         sx={{
           px: 4,

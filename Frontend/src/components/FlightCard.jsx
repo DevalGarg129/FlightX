@@ -8,9 +8,11 @@ import {
 } from "@mui/material";
 import AirlineSeatReclineNormalIcon from "@mui/icons-material/AirlineSeatReclineNormal";
 import FlightIcon from "@mui/icons-material/Flight";
-import { Link } from "react-router-dom";
+import { Link as RouterLink } from "react-router-dom";
 
+import { useNavigate } from "react-router-dom";
 function FlightCard({ flight }) {
+  const navigate = useNavigate();
   return (
     <Card
       elevation={6}
@@ -50,15 +52,14 @@ function FlightCard({ flight }) {
         />
 
         {/* Book Button */}
-        <Button
-          fullWidth
-          variant="contained"
-          sx={{ mt: 3, py: 1.3 }}
-          component={Link}
-          to={`/booking/${flight._id}`}
-        >
-          Book Ticket 🎟️
-        </Button>
+            <Button
+              fullWidth
+              variant="contained"
+              sx={{ mt: 3, py: 1.3 }}
+              onClick={() => navigate(`/booking/${flight._id}`)}
+            >
+              Book Ticket 🎟️
+            </Button>
       </CardContent>
     </Card>
   );

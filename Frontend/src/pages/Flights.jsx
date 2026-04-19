@@ -4,7 +4,7 @@ import axiosInstance from "../api/axiosInstance";
 import { Typography, Grid } from "@mui/material";
 import PageWrapper from "../components/PageWrapper";
 import FlightCard from "../components/FlightCard";
-import SearchBar from "../components/Searchbar";
+import SearchBar from "../components/SearchBar";
 
 function Flights() {
   const [flights, setFlights] = useState([]);

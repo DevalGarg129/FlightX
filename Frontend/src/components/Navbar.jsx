@@ -1,6 +1,11 @@
-import { AppBar, Toolbar, Typography, Button, Box } from "@mui/material";
+import AppBar from "@mui/material/AppBar";
+import Toolbar from "@mui/material/Toolbar";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Box from "@mui/material/Box";
+
 import FlightTakeoffIcon from "@mui/icons-material/FlightTakeoff";
-import { Link } from "react-router-dom";
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -18,6 +23,7 @@ function Navbar() {
     setIsAuthed(false);
     navigate("/login");
   };
+
   return (
     <AppBar
       position="sticky"
@@ -28,56 +34,39 @@ function Navbar() {
       }}
     >
       <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
+        
         {/* Logo */}
         <Box
-          component={Link}
-          to="/"
+          onClick={() => navigate("/")}
           sx={{
             display: "flex",
             alignItems: "center",
             gap: 1,
-            textDecoration: "none",
+            cursor: "pointer",
           }}
         >
           <FlightTakeoffIcon sx={{ color: "primary.main" }} />
-          <Typography
-            variant="h6"
-            sx={{ fontWeight: "bold", color: "primary.main" }}
-          >
+          <Typography variant="h6" sx={{ fontWeight: "bold", color: "primary.main" }}>
             FlightX
           </Typography>
         </Box>
 
         {/* Nav Links */}
         <Box sx={{ display: "flex", gap: 2 }}>
-          <Button component={Link} to="/flights" color="primary">
-            Flights
-          </Button>
-
-          <Button component={Link} to="/dashboard" color="primary">
-            Dashboard
-          </Button>
+          <Button onClick={() => navigate("/flights")}>Flights</Button>
+          <Button onClick={() => navigate("/dashboard")}>Dashboard</Button>
 
           {isAuthed ? (
             <>
-              <Button component={Link} to="/profile" color="primary">
-                Profile
-              </Button>
-              <Button onClick={handleLogout} color="primary">
-                Logout
-              </Button>
+              <Button onClick={() => navigate("/profile")}>Profile</Button>
+              <Button onClick={handleLogout}>Logout</Button>
             </>
           ) : (
             <>
-              <Button component={Link} to="/login" color="primary">
-                Login
-              </Button>
-
+              <Button onClick={() => navigate("/login")}>Login</Button>
               <Button
-                component={Link}
-                to="/register"
                 variant="contained"
-                color="secondary"
+                onClick={() => navigate("/register")}
               >
                 Register
               </Button>

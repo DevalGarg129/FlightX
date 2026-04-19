@@ -1,6 +1,6 @@
 import { useState } from "react";
 import axiosInstance from "../api/axiosInstance";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
 
 import {
   Box,
@@ -11,7 +11,7 @@ import {
   Button,
 } from "@mui/material";
 
-import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import PersonAdd from "@mui/icons-material/PersonAdd";
 
 function Register() {
   const navigate = useNavigate();
@@ -113,9 +113,9 @@ function Register() {
           {/* Login Link */}
           <Typography textAlign="center" sx={{ mt: 3 }}>
             Already have an account?{" "}
-            <Link to="/login" style={{ color: "#1565c0" }}>
+            <RouterLink to="/login" style={{ color: "#1565c0" }}>
               Login
-            </Link>
+            </RouterLink>
           </Typography>
         </CardContent>
       </Card>

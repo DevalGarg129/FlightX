@@ -1,6 +1,6 @@
 import { useState } from "react";
 import axiosInstance from "../api/axiosInstance";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
 
 import {
   Box,
@@ -101,9 +101,9 @@ function Login() {
           {/* Register Link */}
           <Typography textAlign="center" sx={{ mt: 3 }}>
             Don’t have an account?{" "}
-            <Link to="/register" style={{ color: "#1565c0" }}>
+            <RouterLink to="/register" style={{ color: "#1565c0" }}>
               Register
-            </Link>
+            </RouterLink>
           </Typography>
         </CardContent>
       </Card>
